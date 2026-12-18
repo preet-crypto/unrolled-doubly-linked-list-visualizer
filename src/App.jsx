@@ -447,6 +447,12 @@ export default function App() {
             }}
             onSpeedChange={setSpeed}
             onClearHistory={() => setHistory([])}
+            onClearTrace={() => {
+              setIsPlaying(false);
+              setTrace(null);
+              setStepIndex(0);
+              setNotification(null);
+            }}
             onRunSampleInsertSearch={handleRunSampleInsertSearch}
             onRunSampleDeleteMerge={handleRunSampleDeleteMerge}
           />

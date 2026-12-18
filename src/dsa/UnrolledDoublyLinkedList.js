@@ -104,6 +104,21 @@ export class UnrolledDoublyLinkedList {
   }
 
   /**
+   * Backward traversal from tail to head using `prev` pointers.
+   */
+  toArrayReverse() {
+    const result = [];
+    let curr = this.tail;
+    while (curr) {
+      for (let i = curr.size - 1; i >= 0; i -= 1) {
+        result.push(curr.elements[i]);
+      }
+      curr = curr.prev;
+    }
+    return result;
+  }
+
+  /**
    * Verifies structural and pointer invariants after mutations.
    */
   verifyIntegrity() {
@@ -270,7 +285,7 @@ export class UnrolledDoublyLinkedList {
       return {
         success: true,
         operation: opName,
-        message: `Inserted ${value} into new Node 1 (${newNode.id}).`,
+        message: `Element ${value} inserted into Node 1 (${newNode.id}). Updated head → ${newNode.id} and tail → ${newNode.id}.`,
         value,
         beforeSnapshot: initialSnapshot,
         afterSnapshot: finalSnapshot,
@@ -305,7 +320,7 @@ export class UnrolledDoublyLinkedList {
       return {
         success: true,
         operation: opName,
-        message: `Inserted ${value} at index ${insertSlot} of ${targetNode.id}.`,
+        message: `Element ${value} inserted into Node ${finalSnapshot.nodeCount} (${targetNode.id}) at slot ${insertSlot}.`,
         value,
         beforeSnapshot: initialSnapshot,
         afterSnapshot: finalSnapshot,
@@ -393,7 +408,7 @@ export class UnrolledDoublyLinkedList {
     return {
       success: true,
       operation: opName,
-      message: `Node ${targetNode.id} was full; split into ${targetNode.id} and ${newNode.id} while inserting ${value}.`,
+      message: `Node ${targetNode.id} reached capacity K = ${this.capacity}. Created ${newNode.id} by splitting while inserting ${value}; updated ${targetNode.id}.next → ${newNode.id} and ${newNode.id}.prev → ${targetNode.id}.`,
       value,
       beforeSnapshot: initialSnapshot,
       afterSnapshot: finalSnapshot,
@@ -587,7 +602,7 @@ export class UnrolledDoublyLinkedList {
       return {
         success: true,
         operation: opName,
-        message: `Deleted ${value} from ${foundNode.id} at global index ${globalIndex}.`,
+        message: `Element ${value} deleted successfully from ${foundNode.id} at global index ${globalIndex}.`,
         beforeSnapshot: initialSnapshot,
         afterSnapshot: afterShiftSnapshot,
         steps,
@@ -672,7 +687,7 @@ export class UnrolledDoublyLinkedList {
       return {
         success: true,
         operation: opName,
-        message: `Deleted ${value} and merged ${leftNode.id} with ${rightNode.id} into ${leftNode.id}.`,
+        message: `Element ${value} deleted; nodes ${leftNode.id} and ${rightNode.id} merged into ${leftNode.id} because combined occupancy (${combinedSize}) fits within capacity K = ${this.capacity}. Updated ${leftNode.id}.next → ${afterRight ? afterRight.id : 'NULL'}.`,
         beforeSnapshot: initialSnapshot,
         afterSnapshot: mergedSnapshot,
         steps,
@@ -747,7 +762,7 @@ export class UnrolledDoublyLinkedList {
     return {
       success: true,
       operation: opName,
-      message: `Deleted ${value} and redistributed [${movedValues.join(', ')}] from ${neighbor.id} to ${foundNode.id}.`,
+      message: `Element ${value} deleted; redistributed [${movedValues.join(', ')}] from ${neighbor.id} to ${foundNode.id} to maintain minimum occupancy (${this.minOccupancy}).`,
       beforeSnapshot: initialSnapshot,
       afterSnapshot: redistributedSnapshot,
       steps,

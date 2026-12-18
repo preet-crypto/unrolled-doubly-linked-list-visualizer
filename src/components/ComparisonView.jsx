@@ -8,10 +8,10 @@ export default function ComparisonView() {
       <section className="theme-card p-5 sm:p-6">
         <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2 mb-2">
           <Scale className="w-5 h-5" style={{ color: 'var(--accent)' }} />
-          <span>Linked List Comparison</span>
+          <span>Data Structure Comparison</span>
         </h1>
         <p className="text-sm mb-5" style={{ color: 'var(--text-secondary)' }}>
-          Side-by-side comparison of Singly Linked List, Doubly Linked List, and Unrolled Doubly Linked List.
+          Side-by-side comparison of Array, Linked List (SLL / DLL), Unrolled Linked List, and Unrolled Doubly Linked List.
         </p>
 
         {/* Desktop / Tablet Table */}
@@ -20,8 +20,9 @@ export default function ComparisonView() {
             <thead>
               <tr className="border-b" style={{ borderColor: 'var(--border-strong)' }}>
                 <th className="py-3 px-3 font-semibold" style={{ color: 'var(--text-muted)' }}>Criterion</th>
-                <th className="py-3 px-3 font-semibold">Singly Linked List</th>
-                <th className="py-3 px-3 font-semibold">Doubly Linked List</th>
+                <th className="py-3 px-3 font-semibold">Array</th>
+                <th className="py-3 px-3 font-semibold">Linked List (SLL/DLL)</th>
+                <th className="py-3 px-3 font-semibold">Unrolled Linked List</th>
                 <th className="py-3 px-3 font-bold" style={{ color: 'var(--accent)' }}>Unrolled Doubly Linked List</th>
               </tr>
             </thead>
@@ -29,8 +30,9 @@ export default function ComparisonView() {
               {COMPARISON_ROWS.map((row) => (
                 <tr key={row.criterion} className="border-b" style={{ borderColor: 'var(--border-color)' }}>
                   <td className="py-3 px-3 font-semibold">{row.criterion}</td>
-                  <td className="py-3 px-3" style={{ color: 'var(--text-secondary)' }}>{row.sll}</td>
-                  <td className="py-3 px-3" style={{ color: 'var(--text-secondary)' }}>{row.dll}</td>
+                  <td className="py-3 px-3" style={{ color: 'var(--text-secondary)' }}>{row.array}</td>
+                  <td className="py-3 px-3" style={{ color: 'var(--text-secondary)' }}>{row.ll}</td>
+                  <td className="py-3 px-3" style={{ color: 'var(--text-secondary)' }}>{row.ull}</td>
                   <td className="py-3 px-3 font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                     {row.udll}
                   </td>
@@ -47,12 +49,16 @@ export default function ComparisonView() {
               <div className="font-bold text-sm">{row.criterion}</div>
               <div className="space-y-1.5">
                 <div>
-                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>SLL: </span>
-                  <span>{row.sll}</span>
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Array: </span>
+                  <span>{row.array}</span>
                 </div>
                 <div>
-                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>DLL: </span>
-                  <span>{row.dll}</span>
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Linked List: </span>
+                  <span>{row.ll}</span>
+                </div>
+                <div>
+                  <span className="font-semibold" style={{ color: 'var(--text-muted)' }}>Unrolled LL: </span>
+                  <span>{row.ull}</span>
                 </div>
                 <div className="p-2 rounded-lg font-medium" style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}>
                   <span className="font-bold">Unrolled DLL: </span>

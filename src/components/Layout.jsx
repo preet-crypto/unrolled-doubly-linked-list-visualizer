@@ -40,7 +40,6 @@ const THEMES = [
 export default function Layout({
   activeSection,
   onNavigate,
-  mode,
   onModeChange,
   theme,
   onThemeChange,
@@ -63,13 +62,16 @@ export default function Layout({
   const activeNav = NAV_ITEMS.find((item) => item.id === activeSection) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row" style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
-      {/* Desktop Persistent Sidebar (lg+) */}
+    <div
+      className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col"
+      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
+    >
+      {/* Desktop Fixed Stationary Sidebar (lg+) */}
       <aside
-        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r"
+        className="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:h-dvh lg:z-40 lg:overflow-hidden border-r"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-color)' }}
       >
-        <div className="p-5 border-b" style={{ borderColor: 'var(--border-color)' }}>
+        <div className="p-4 border-b shrink-0" style={{ borderColor: 'var(--border-color)' }}>
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center font-mono font-bold text-sm shrink-0"
@@ -87,8 +89,8 @@ export default function Layout({
         </div>
 
         {/* Live quick summary */}
-        <div className="px-4 pt-4 pb-2">
-          <div className="theme-elevated p-3 grid grid-cols-3 gap-2 text-center">
+        <div className="px-4 pt-3 pb-1.5 shrink-0">
+          <div className="theme-elevated p-2.5 grid grid-cols-3 gap-2 text-center">
             <div>
               <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>K</div>
               <div className="text-sm font-bold font-mono">{snapshot.capacity}</div>
@@ -104,8 +106,8 @@ export default function Layout({
           </div>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-1" aria-label="Primary Navigation">
+        {/* Navigation Links (Internally scrollable only on short viewports) */}
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-0.5" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
@@ -114,7 +116,7 @@ export default function Layout({
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.id)}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left cursor-pointer"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all text-left cursor-pointer"
                 style={{
                   backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
                   color: isActive ? 'var(--accent-text)' : 'var(--text-secondary)',
@@ -127,8 +129,8 @@ export default function Layout({
           })}
         </nav>
 
-        {/* Theme Switcher in Sidebar Footer */}
-        <div className="p-4 border-t" style={{ borderColor: 'var(--border-color)' }}>
+        {/* Theme Switcher anchored at Sidebar Footer */}
+        <div className="p-3.5 border-t shrink-0" style={{ borderColor: 'var(--border-color)' }}>
           <div className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
             Appearance
           </div>
@@ -245,8 +247,8 @@ export default function Layout({
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* Main Content Area (Independently scrollable pane offset by fixed sidebar on lg+) */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 lg:h-dvh lg:overflow-y-auto">
         {/* Top Header */}
         <header
           className="sticky top-0 z-30 border-b backdrop-blur-md"
@@ -316,7 +318,7 @@ export default function Layout({
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-5 sm:py-7 pb-24 md:pb-10">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 md:pb-10">
           {children}
         </main>
       </div>

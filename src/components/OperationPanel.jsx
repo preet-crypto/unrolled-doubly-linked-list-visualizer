@@ -11,6 +11,13 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
+const TABS = [
+  { id: 'insert', label: 'Insert', icon: PlusCircle },
+  { id: 'delete', label: 'Delete', icon: Trash2 },
+  { id: 'search', label: 'Search', icon: Search },
+  { id: 'get', label: 'Get', icon: Crosshair },
+];
+
 export default function OperationPanel({
   capacity,
   onInsert,
@@ -22,274 +29,256 @@ export default function OperationPanel({
   onGenerateRandom,
   onChangeCapacity,
   disabled = false,
+  compact = false,
 }) {
-  const [insertVal, setInsertVal] = useState('');
-  const [deleteVal, setDeleteVal] = useState('');
-  const [searchVal, setSearchVal] = useState('');
-  const [getIndexVal, setGetIndexVal] = useState('');
+  const [activeTab, setActiveTab] = useState('insert');
+  const [inputValue, setInputValue] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [inputError, setInputError] = useState('');
 
-  const parseIntStrict = (raw, label) => {
-    const trimmed = raw.trim();
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    setInputValue('');
+    setInputError('');
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const trimmed = inputValue.trim();
     if (!trimmed || !/^-?\d+$/.test(trimmed)) {
-      setInputError(`Please enter a valid integer for ${label}.`);
-      return null;
+      setInputError(`Enter a valid integer for ${activeTab.toUpperCase()}.`);
+      return;
     }
-    const parsed = Number.parseInt(trimmed, 10);
-    if (!Number.isSafeInteger(parsed)) {
-      setInputError(`${label} integer is out of safe range.`);
-      return null;
+    const num = Number.parseInt(trimmed, 10);
+    if (!Number.isSafeInteger(num)) {
+      setInputError('Integer is out of safe range.');
+      return;
     }
     setInputError('');
-    return parsed;
+
+    if (activeTab === 'insert') {
+      onInsert(num);
+      setInputValue('');
+    } else if (activeTab === 'delete') {
+      onDelete(num);
+      setInputValue('');
+    } else if (activeTab === 'search') {
+      onSearch(num);
+    } else if (activeTab === 'get') {
+      onGet(num);
+    }
   };
 
-  const handleInsertSubmit = (e) => {
-    e.preventDefault();
-    const num = parseIntStrict(insertVal, 'INSERT');
-    if (num === null) return;
-    onInsert(num);
-    setInsertVal('');
-  };
-
-  const handleDeleteSubmit = (e) => {
-    e.preventDefault();
-    const num = parseIntStrict(deleteVal, 'DELETE');
-    if (num === null) return;
-    onDelete(num);
-    setDeleteVal('');
-  };
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const num = parseIntStrict(searchVal, 'SEARCH');
-    if (num === null) return;
-    onSearch(num);
-  };
-
-  const handleGetSubmit = (e) => {
-    e.preventDefault();
-    const num = parseIntStrict(getIndexVal, 'GET index');
-    if (num === null) return;
-    onGet(num);
-  };
+  const tabMeta = {
+    insert: {
+      heading: 'Insert Integer',
+      desc: 'Appends value preserving order; splits the tail node automatically when full.',
+      label: 'Integer Value',
+      placeholder: 'e.g., 25',
+      cta: 'Insert into List',
+      btnBg: 'var(--accent)',
+      btnText: '#ffffff',
+    },
+    delete: {
+      heading: 'Delete Value',
+      desc: 'Removes first occurrence, shifts array slots, and merges or redistributes if needed.',
+      label: 'Value to Delete',
+      placeholder: 'e.g., 20',
+      cta: 'Delete First Match',
+      btnBg: 'var(--danger)',
+      btnText: '#ffffff',
+    },
+    search: {
+      heading: 'Search Value',
+      desc: 'Scans nodes sequentially and returns the zero-based global position (-1 if missing).',
+      label: 'Value to Find',
+      placeholder: 'e.g., 30',
+      cta: 'Search List',
+      btnBg: 'var(--success)',
+      btnText: '#ffffff',
+    },
+    get: {
+      heading: 'Get Element by Index',
+      desc: 'Jumps across nodes by size and retrieves the value at the zero-based global index.',
+      label: 'Global Index (0-based)',
+      placeholder: 'e.g., 2',
+      cta: 'Get Element',
+      btnBg: 'var(--purple)',
+      btnText: '#ffffff',
+    },
+  }[activeTab];
 
   return (
-    <section className="theme-card p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <aside className="theme-card p-4 sm:p-5 flex flex-col gap-4">
+      {/* Segmented 4-Operation Tabs */}
+      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl" style={{ backgroundColor: 'var(--bg-muted)' }}>
+        {TABS.map((t) => {
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => handleTabChange(t.id)}
+              className="py-2 px-1 rounded-lg text-xs font-semibold transition-all cursor-pointer text-center"
+              style={{
+                backgroundColor: active ? 'var(--accent)' : 'transparent',
+                color: active ? '#ffffff' : 'var(--text-secondary)',
+                boxShadow: active ? 'var(--shadow-sm)' : 'none',
+              }}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Focused Single-Operation Form */}
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold">Operation Control Panel</h2>
-          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-            Execute real-time operations on the Unrolled Doubly Linked List
+          <h3 className="text-base font-bold">{tabMeta.heading}</h3>
+          <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--text-muted)' }}>
+            {tabMeta.desc}
           </p>
         </div>
 
-        {/* Capacity K Selector */}
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
-          <label htmlFor="capacity-select" className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-            Node Capacity K:
+        <div>
+          <label htmlFor="op-value-input" className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+            {tabMeta.label}
           </label>
-          <select
-            id="capacity-select"
-            value={capacity}
+          <input
+            id="op-value-input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={inputValue}
             disabled={disabled}
-            onChange={(e) => onChangeCapacity(Number(e.target.value))}
-            className="theme-input px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
-          >
-            {[2, 3, 4, 5, 6, 7, 8].map((k) => (
-              <option key={k} value={k}>
-                K = {k}
-              </option>
-            ))}
-          </select>
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder={tabMeta.placeholder}
+            className="theme-input w-full px-3.5 py-2.5 text-sm font-mono"
+          />
         </div>
-      </div>
 
-      {inputError && (
-        <div
-          className="mb-4 px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2"
-          style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
-        >
-          <AlertTriangle className="w-4 h-4 shrink-0" />
-          <span>{inputError}</span>
-        </div>
-      )}
-
-      {/* 4 Core Operations Grid (Aligned equal-width buttons on sm+) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        {/* INSERT */}
-        <form onSubmit={handleInsertSubmit} className="theme-elevated p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input
-            type="text"
-            inputMode="numeric"
-            value={insertVal}
-            disabled={disabled}
-            onChange={(e) => setInsertVal(e.target.value)}
-            placeholder="Insert integer (e.g. 25)"
-            aria-label="Insert integer value"
-            className="theme-input flex-1 px-3 py-2 text-sm font-mono min-w-0"
-          />
-          <button
-            type="submit"
-            disabled={disabled}
-            title="Insert integer while preserving order"
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 sm:w-28 rounded-xl text-sm font-semibold text-white cursor-pointer touch-btn shrink-0 disabled:opacity-50"
-            style={{ backgroundColor: 'var(--accent)' }}
+        {inputError && (
+          <div
+            className="px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2"
+            style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
           >
-            <PlusCircle className="w-4 h-4 shrink-0" />
-            <span>Insert</span>
-          </button>
-        </form>
-
-        {/* DELETE */}
-        <form onSubmit={handleDeleteSubmit} className="theme-elevated p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input
-            type="text"
-            inputMode="numeric"
-            value={deleteVal}
-            disabled={disabled}
-            onChange={(e) => setDeleteVal(e.target.value)}
-            placeholder="Delete integer value"
-            aria-label="Delete integer value"
-            className="theme-input flex-1 px-3 py-2 text-sm font-mono min-w-0"
-          />
-          <button
-            type="submit"
-            disabled={disabled}
-            title="Delete first matching occurrence"
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 sm:w-28 rounded-xl text-sm font-semibold cursor-pointer touch-btn shrink-0 disabled:opacity-50"
-            style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)', border: '1px solid var(--danger)' }}
-          >
-            <Trash2 className="w-4 h-4 shrink-0" />
-            <span>Delete</span>
-          </button>
-        </form>
-
-        {/* SEARCH */}
-        <form onSubmit={handleSearchSubmit} className="theme-elevated p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input
-            type="text"
-            inputMode="numeric"
-            value={searchVal}
-            disabled={disabled}
-            onChange={(e) => setSearchVal(e.target.value)}
-            placeholder="Search integer value"
-            aria-label="Search integer value"
-            className="theme-input flex-1 px-3 py-2 text-sm font-mono min-w-0"
-          />
-          <button
-            type="submit"
-            disabled={disabled}
-            title="Find zero-based global position (-1 if missing)"
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 sm:w-28 rounded-xl text-sm font-semibold cursor-pointer touch-btn shrink-0 disabled:opacity-50"
-            style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)', border: '1px solid var(--success)' }}
-          >
-            <Search className="w-4 h-4 shrink-0" />
-            <span>Search</span>
-          </button>
-        </form>
-
-        {/* GET */}
-        <form onSubmit={handleGetSubmit} className="theme-elevated p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <input
-            type="text"
-            inputMode="numeric"
-            value={getIndexVal}
-            disabled={disabled}
-            onChange={(e) => setGetIndexVal(e.target.value)}
-            placeholder="Get by index (0..N-1)"
-            aria-label="Get element at global index"
-            className="theme-input flex-1 px-3 py-2 text-sm font-mono min-w-0"
-          />
-          <button
-            type="submit"
-            disabled={disabled}
-            title="Get element by zero-based global index"
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 sm:w-28 rounded-xl text-sm font-semibold cursor-pointer touch-btn shrink-0 disabled:opacity-50"
-            style={{ backgroundColor: 'var(--purple-soft)', color: 'var(--purple)', border: '1px solid var(--purple)' }}
-          >
-            <Crosshair className="w-4 h-4 shrink-0" />
-            <span>Get</span>
-          </button>
-        </form>
-      </div>
-
-      {/* Additional Action Buttons */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onDisplay}
-          disabled={disabled}
-          className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border cursor-pointer touch-btn disabled:opacity-50"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-strong)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          <ListTree className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-          <span>Display List</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={onGenerateRandom}
-          disabled={disabled}
-          className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border cursor-pointer touch-btn disabled:opacity-50"
-          style={{
-            backgroundColor: 'var(--bg-elevated)',
-            borderColor: 'var(--border-strong)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          <Shuffle className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-          <span>Generate Random Data</span>
-        </button>
-
-        {!confirmReset ? (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            disabled={disabled}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border cursor-pointer touch-btn disabled:opacity-50 sm:ml-auto"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--danger)',
-            }}
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Reset List</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-2 sm:ml-auto">
-            <span className="text-xs font-medium" style={{ color: 'var(--danger)' }}>
-              Confirm reset?
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                onReset();
-                setConfirmReset(false);
-              }}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer"
-              style={{ backgroundColor: 'var(--danger)' }}
-            >
-              Yes, Clear
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmReset(false)}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer"
-              style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)' }}
-            >
-              Cancel
-            </button>
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+            <span>{inputError}</span>
           </div>
         )}
-      </div>
-    </section>
+
+        <button
+          type="submit"
+          disabled={disabled}
+          className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold cursor-pointer touch-btn transition-opacity disabled:opacity-50"
+          style={{ backgroundColor: tabMeta.btnBg, color: tabMeta.btnText }}
+        >
+          {tabMeta.cta}
+        </button>
+      </form>
+
+      {/* Capacity & Utility Actions */}
+      {!compact && (
+        <div className="pt-3 border-t space-y-3" style={{ borderColor: 'var(--border-color)' }}>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="capacity-select" className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>Node Capacity K</span>
+            </label>
+            <select
+              id="capacity-select"
+              value={capacity}
+              disabled={disabled}
+              onChange={(e) => onChangeCapacity(Number(e.target.value))}
+              className="theme-input px-2.5 py-1.5 text-xs font-mono font-bold cursor-pointer"
+            >
+              {[2, 3, 4, 5, 6, 7, 8].map((k) => (
+                <option key={k} value={k}>
+                  K = {k}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onDisplay}
+              disabled={disabled}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border cursor-pointer touch-btn disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <ListTree className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+              <span>Display</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onGenerateRandom}
+              disabled={disabled}
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border cursor-pointer touch-btn disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-color)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <Shuffle className="w-3.5 h-3.5" style={{ color: 'var(--accent)' }} />
+              <span>Random</span>
+            </button>
+          </div>
+
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              disabled={disabled}
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border cursor-pointer touch-btn disabled:opacity-50"
+              style={{
+                backgroundColor: 'transparent',
+                borderColor: 'var(--border-color)',
+                color: 'var(--danger)',
+              }}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset List</span>
+            </button>
+          ) : (
+            <div className="flex items-center justify-between gap-2 p-2 rounded-xl" style={{ backgroundColor: 'var(--danger-soft)' }}>
+              <span className="text-xs font-semibold" style={{ color: 'var(--danger)' }}>Clear list?</span>
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onReset();
+                    setConfirmReset(false);
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-white cursor-pointer"
+                  style={{ backgroundColor: 'var(--danger)' }}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium border cursor-pointer"
+                  style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)' }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </aside>
   );
 }

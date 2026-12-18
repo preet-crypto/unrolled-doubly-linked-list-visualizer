@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeftRight,
@@ -103,6 +103,7 @@ export default function VisualizerCanvas({
   snapshot,
   nodeStates = {},
   elementHighlights = {},
+  activeNodeId = null,
   activeStepTitle,
   onRunSample,
   onGenerateRandom,
@@ -113,6 +114,18 @@ export default function VisualizerCanvas({
   onVoiceChange,
 }) {
   const [copied, setCopied] = useState(false);
+  const nodeRefs = useRef({});
+
+  const resolvedActiveNodeId =
+    activeNodeId || Object.keys(nodeStates)[0] || null;
+
+  useEffect(() => {
+    if (!resolvedActiveNodeId) return;
+    const el = nodeRefs.current[resolvedActiveNodeId];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [resolvedActiveNodeId, snapshot.nodeCount]);
 
   const notationText =
     snapshot.nodes.length === 0
@@ -139,12 +152,14 @@ export default function VisualizerCanvas({
             <span
               className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold"
               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+              title="Maximum number of integer slots inside each node array (K)"
             >
               Capacity K = {snapshot.capacity}
             </span>
             <span
               className="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium"
               style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-secondary)' }}
+              title="Minimum elements required per node in multi-node lists: ceil(K / 2)"
             >
               Min Occupancy ⌈K/2⌉ = {snapshot.minOccupancy}
             </span>
@@ -275,20 +290,27 @@ export default function VisualizerCanvas({
               <ArrowLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
             </div>
 
-            <AnimatePresence mode="popLayout">
+            <AnimatePresence mode="sync" initial={false}>
               {snapshot.nodes.map((node, idx) => {
                 const stateKey = nodeStates[node.id] || 'normal';
                 const styleCfg = NODE_STYLE_MAP[stateKey] || NODE_STYLE_MAP.normal;
                 const emptySlots = node.capacity - node.size;
 
                 return (
-                  <React.Fragment key={node.id}>
-                    <motion.div
-                      layout
-                      initial={{ opacity: 0, scale: 0.92, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.88, y: -8 }}
-                      transition={{ duration: 0.25 }}
+                  <motion.div
+                    key={node.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.94, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex items-center gap-2 sm:gap-3 shrink-0"
+                  >
+                    <div
+                      ref={(el) => {
+                        if (el) nodeRefs.current[node.id] = el;
+                        else delete nodeRefs.current[node.id];
+                      }}
                       className="rounded-2xl border-2 p-3 shrink-0 transition-colors"
                       style={{
                         backgroundColor: styleCfg.bg,
@@ -297,7 +319,7 @@ export default function VisualizerCanvas({
                           stateKey !== 'normal'
                             ? '0 0 0 3px color-mix(in srgb, ' + styleCfg.border + ' 18%, transparent)'
                             : 'var(--shadow-sm)',
-                        minWidth: compactMode ? '240px' : '280px',
+                        minWidth: compactMode ? '205px' : '230px',
                       }}
                     >
                       {/* Top Metadata Row */}
@@ -316,6 +338,7 @@ export default function VisualizerCanvas({
                             <span
                               className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase"
                               style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                              title="HEAD: First node in the list (prev = NULL)"
                             >
                               HEAD
                             </span>
@@ -324,6 +347,7 @@ export default function VisualizerCanvas({
                             <span
                               className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase"
                               style={{ backgroundColor: 'var(--success-soft)', color: 'var(--success)' }}
+                              title="TAIL: Last node in the list (next = NULL)"
                             >
                               TAIL
                             </span>
@@ -343,7 +367,7 @@ export default function VisualizerCanvas({
                       <div className="flex items-stretch gap-1.5">
                         {/* PREV Pointer Block */}
                         <div
-                          className="w-14 rounded-xl border px-1.5 py-2 flex flex-col items-center justify-center text-center shrink-0"
+                          className="w-12 rounded-xl border px-1 py-1.5 flex flex-col items-center justify-center text-center shrink-0"
                           style={{
                             backgroundColor: 'var(--bg-elevated)',
                             borderColor: 'var(--border-color)',
@@ -353,13 +377,13 @@ export default function VisualizerCanvas({
                           <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                             PREV
                           </span>
-                          <span className="text-xs font-mono font-semibold mt-0.5">
+                          <span className="text-[11px] font-mono font-semibold mt-0.5">
                             {node.prevId || 'NULL'}
                           </span>
                         </div>
 
                         {/* Array Slots */}
-                        <div className="flex items-stretch gap-1.5">
+                        <div className="flex items-stretch gap-1">
                           {node.elements.map((val, slotIdx) => {
                             const isOccupied = slotIdx < node.size;
                             const highlight = elementHighlights[`${node.id}:${slotIdx}`];
@@ -370,7 +394,7 @@ export default function VisualizerCanvas({
                               <motion.div
                                 key={`${node.id}-slot-${slotIdx}`}
                                 layout
-                                className="min-w-[50px] rounded-xl border px-2 py-1.5 flex flex-col items-center justify-center text-center relative"
+                                className="min-w-[42px] rounded-xl border px-1.5 py-1.5 flex flex-col items-center justify-center text-center relative"
                                 style={
                                   customSlot
                                     ? {
@@ -414,7 +438,7 @@ export default function VisualizerCanvas({
 
                         {/* NEXT Pointer Block */}
                         <div
-                          className="w-14 rounded-xl border px-1.5 py-2 flex flex-col items-center justify-center text-center shrink-0"
+                          className="w-12 rounded-xl border px-1 py-1.5 flex flex-col items-center justify-center text-center shrink-0"
                           style={{
                             backgroundColor: 'var(--bg-elevated)',
                             borderColor: 'var(--border-color)',
@@ -424,7 +448,7 @@ export default function VisualizerCanvas({
                           <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                             NEXT
                           </span>
-                          <span className="text-xs font-mono font-semibold mt-0.5">
+                          <span className="text-[11px] font-mono font-semibold mt-0.5">
                             {node.nextId || 'NULL'}
                           </span>
                         </div>
@@ -432,14 +456,14 @@ export default function VisualizerCanvas({
 
                       {/* Footer Occupancy Row */}
                       <div className="mt-2.5 flex items-center justify-between gap-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                        <span>
+                        <span title="Occupied elements currently stored in this node vs capacity K">
                           Occupied: <strong style={{ color: 'var(--text-primary)' }}>{node.size}</strong> / {node.capacity}
                         </span>
-                        <span>
+                        <span title="Available unused slots remaining before this node splits">
                           Empty slots: <strong style={{ color: 'var(--text-primary)' }}>{emptySlots}</strong>
                         </span>
                       </div>
-                    </motion.div>
+                    </div>
 
                     {/* Bidirectional Link Arrow between adjacent nodes */}
                     {idx < snapshot.nodes.length - 1 && (
@@ -447,7 +471,7 @@ export default function VisualizerCanvas({
                         <ArrowLeftRight className="w-5 h-5" style={{ color: 'var(--accent)' }} />
                       </div>
                     )}
-                  </React.Fragment>
+                  </motion.div>
                 );
               })}
             </AnimatePresence>

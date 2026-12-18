@@ -33,6 +33,7 @@ export default function StepPlayer({
   onRunSampleInsertSearch,
   onRunSampleDeleteMerge,
   isDemoScriptRunning,
+  hideHeaderSamples = false,
 }) {
   const [showDetailsMobile, setShowDetailsMobile] = useState(true);
 
@@ -71,34 +72,36 @@ export default function StepPlayer({
         </div>
 
         {/* Guided Sample Buttons (Section 12) */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={isDemoScriptRunning}
-            onClick={onRunSampleInsertSearch}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer touch-btn disabled:opacity-50"
-            style={{ backgroundColor: 'var(--accent)' }}
-            title="K=4: insert 10..60, search(30)=2, get(2)=30"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Run Example (10..60)</span>
-          </button>
-          <button
-            type="button"
-            disabled={isDemoScriptRunning}
-            onClick={onRunSampleDeleteMerge}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer touch-btn disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--bg-elevated)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
-            }}
-            title="K=4: insert 10..50, delete(20) -> merge to [10,30,40,50]"
-          >
-            <GitMerge className="w-3.5 h-3.5" style={{ color: 'var(--purple)' }} />
-            <span>Run Delete/Merge Example</span>
-          </button>
-        </div>
+        {!hideHeaderSamples && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isDemoScriptRunning}
+              onClick={onRunSampleInsertSearch}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-white cursor-pointer touch-btn disabled:opacity-50"
+              style={{ backgroundColor: 'var(--accent)' }}
+              title="K=4: insert 10..60, search(30)=2, get(2)=30"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Run Example (10..60)</span>
+            </button>
+            <button
+              type="button"
+              disabled={isDemoScriptRunning}
+              onClick={onRunSampleDeleteMerge}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer touch-btn disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+              title="K=4: insert 10..50, delete(20) -> merge to [10,30,40,50]"
+            >
+              <GitMerge className="w-3.5 h-3.5" style={{ color: 'var(--purple)' }} />
+              <span>Run Delete/Merge Example</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Controls Bar */}

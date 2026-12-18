@@ -147,4 +147,60 @@ describe('UnrolledDoublyLinkedList DSA Engine', () => {
     expect(list.get(3).success).toBe(false);
     expect(list.get(1.5).success).toBe(false);
   });
+
+  it('handles deleting first, last, and all elements followed by reset and re-insertion', () => {
+    const list = new UnrolledDoublyLinkedList(4);
+    [10, 20, 30, 40, 50, 60].forEach((v) => list.insert(v));
+    // Delete first (10) -> triggers redistribution from N2
+    expect(list.delete(10).success).toBe(true);
+    expect(list.verifyIntegrity().valid).toBe(true);
+    // Delete last (60)
+    expect(list.delete(60).success).toBe(true);
+    expect(list.verifyIntegrity().valid).toBe(true);
+    expect(list.toArray()).toEqual([20, 30, 40, 50]);
+
+    // Delete all remaining elements one by one
+    [20, 30, 40, 50].forEach((v) => {
+      expect(list.delete(v).success).toBe(true);
+      expect(list.verifyIntegrity().valid).toBe(true);
+    });
+    expect(list.nodeCount).toBe(0);
+    expect(list.totalElements).toBe(0);
+    expect(list.head).toBeNull();
+    expect(list.tail).toBeNull();
+
+    // Insert after full deletion, then reset and insert again
+    list.insert(99);
+    expect(list.toArray()).toEqual([99]);
+    expect(list.toArrayReverse()).toEqual([99]);
+    list.reset(3);
+    expect(list.nodeCount).toBe(0);
+    expect(list.totalElements).toBe(0);
+    expect(list.verifyIntegrity().valid).toBe(true);
+    [1, 2, 3, 4].forEach((v) => list.insert(v));
+    expect(list.toArray()).toEqual([1, 2, 3, 4]);
+    expect(list.toArrayReverse()).toEqual([4, 3, 2, 1]);
+    expect(list.nodeCount).toBe(2);
+    expect(list.verifyIntegrity().valid).toBe(true);
+  });
+
+  it('supports forward and backward traversal across even and odd capacities', () => {
+    for (const k of [2, 3, 4, 5, 6, 7]) {
+      const list = new UnrolledDoublyLinkedList(k);
+      const inputs = [15, 25, 35, 45, 55, 65, 75, 85, 95];
+      inputs.forEach((v) => {
+        list.insert(v);
+        expect(list.verifyIntegrity().valid).toBe(true);
+      });
+      expect(list.toArray()).toEqual(inputs);
+      expect(list.toArrayReverse()).toEqual([...inputs].reverse());
+
+      list.delete(35);
+      list.delete(75);
+      expect(list.verifyIntegrity().valid).toBe(true);
+      const expected = [15, 25, 45, 55, 65, 85, 95];
+      expect(list.toArray()).toEqual(expected);
+      expect(list.toArrayReverse()).toEqual([...expected].reverse());
+    }
+  });
 });

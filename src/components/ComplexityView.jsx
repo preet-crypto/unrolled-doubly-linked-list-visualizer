@@ -42,6 +42,25 @@ export default function ComplexityView() {
           </div>
         </div>
 
+        {/* How Node Capacity (K) Affects Performance */}
+        <div className="theme-elevated p-4 mb-6">
+          <h2 className="text-sm font-bold mb-2">How Node Capacity (K) Affects Performance</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <div>
+              <strong className="block mb-0.5" style={{ color: 'var(--text-primary)' }}>Small K (e.g. K = 2)</strong>
+              More nodes (<code className="font-mono">N/K</code>), more pointer hops for <code className="font-mono">GET(index)</code>, and higher pointer overhead—approaching a standard Doubly Linked List.
+            </div>
+            <div>
+              <strong className="block mb-0.5" style={{ color: 'var(--text-primary)' }}>Balanced K (e.g. K = 4–8)</strong>
+              Sweet spot between low pointer memory (<code className="font-mono">~2/K</code> pointers per item), fast <code className="font-mono">O(N/K)</code> index jumps, and small <code className="font-mono">O(K)</code> array shifts.
+            </div>
+            <div>
+              <strong className="block mb-0.5" style={{ color: 'var(--text-primary)' }}>Very Large K</strong>
+              Fewer pointer hops, but splitting, merging, and shifting elements inside a node become more expensive (<code className="font-mono">O(K)</code>) and nodes may hold more unused slots.
+            </div>
+          </div>
+        </div>
+
         {/* Complexity Table (Responsive cards on mobile, table on md+) */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
