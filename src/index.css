@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg-page: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-muted: #eef2f7;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-text: #1e40af;
+  --success: #059669;
+  --success-soft: #ecfdf5;
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --node-bg: #ffffff;
+  --node-slot-bg: #f1f5f9;
+  --code-bg: #0f172a;
+  --code-text: #e2e8f0;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-elevated: #1e293b;
+  --bg-muted: #172033;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-color: #1f2937;
+  --border-strong: #334155;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-text: #7dd3fc;
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --purple: #a78bfa;
+  --purple-soft: rgba(167, 139, 250, 0.14);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --node-bg: #162032;
+  --node-slot-bg: #0f172a;
+  --code-bg: #070b14;
+  --code-text: #e2e8f0;
+}
+
+[data-theme="eye-comfort"] {
+  --bg-page: #f3ece0;
+  --bg-surface: #fbf7f0;
+  --bg-elevated: #f5efe3;
+  --bg-muted: #ebe2d2;
+  --text-primary: #3b3024;
+  --text-secondary: #5c4e3e;
+  --text-muted: #7a6a58;
+  --border-color: #dfd4c0;
+  --border-strong: #cbbba0;
+  --accent: #8c5a2b;
+  --accent-hover: #724720;
+  --accent-soft: #efe3d0;
+  --accent-text: #6d431d;
+  --success: #3f6d4e;
+  --success-soft: #e3efe6;
+  --warning: #a16207;
+  --warning-soft: #f5ecd3;
+  --danger: #a83c32;
+  --danger-soft: #f6e3e0;
+  --purple: #6e4e7a;
+  --purple-soft: #eee6f2;
+  --shadow-sm: 0 1px 2px rgba(59, 48, 36, 0.06);
+  --shadow-md: 0 4px 14px rgba(59, 48, 36, 0.08);
+  --node-bg: #fdfaf4;
+  --node-slot-bg: #efe7d8;
+  --code-bg: #2f271e;
+  --code-text: #f3ece0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Surface & card helpers */
+.theme-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  border-radius: 1rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.theme-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+}
+
+.theme-input {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  border-radius: 0.625rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Horizontal scroll container for nodes (especially mobile & tablet) */
+.visualizer-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.visualizer-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.visualizer-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.visualizer-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Ensure touch targets are comfortable on touch devices */
+@media (max-width: 767px) {
+  .touch-btn {
+    min-height: 44px;
+  }
+}
