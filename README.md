@@ -57,6 +57,8 @@ Let **`N`** be the total number of elements and **`K`** be the maximum node capa
 
 ```text
 unrolled-doubly-linked-list/
+├── c/
+│   └── unrolled_doubly_linked_list.c    # Standalone C reference implementation (compile with gcc)
 ├── index.html
 ├── package.json
 ├── vite.config.js
